@@ -170,6 +170,7 @@ page = f"""<!DOCTYPE html>
 <meta name="description" content="{DESCRIPTION}">
 <link rel="canonical" href="{SITE}">
 <meta name="robots" content="index, follow">
+<meta name="google-site-verification" content="077fVLxx0TKiiR8JTdfdXsu5PCQL2ZlqP7C5xJPo6sA" />
 <meta name="author" content="Achadinhos da Pia">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛍️</text></svg>">
 <meta property="og:type" content="website">
@@ -189,6 +190,26 @@ page = f"""<!DOCTYPE html>
 <meta name="theme-color" content="#ee4d2d">
 <link rel="preload" as="image" href="{hero['imagem']}" fetchpriority="high">
 <link rel="stylesheet" href="style.css">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-EE36QKPS5R"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){{dataLayer.push(arguments);}}
+gtag('js', new Date());
+gtag('config', 'G-EE36QKPS5R');
+document.addEventListener('click', function(e){{
+var a = e.target.closest('a'); if(!a) return;
+var href = a.getAttribute('href') || '';
+if (href.indexOf('s.shopee.com.br') > -1) {{
+var card = a.closest('article');
+var nome = card? (card.querySelector('h3')||{{}}).textContent: 'hero';
+gtag('event', 'offer_click', {{produto: (nome||'').trim(), destino: href}});
+}} else if (href.indexOf('pay.kiwify.com.br') > -1) {{
+gtag('event', 'guia_click');
+}} else if (href.indexOf('chat.whatsapp.com') > -1 || href.indexOf('t.me/') > -1) {{
+gtag('event', 'canal_click', {{destino: href}});
+}}
+}});
+</script>
 <script type="application/ld+json">
 {jsonld_str}
 </script>
