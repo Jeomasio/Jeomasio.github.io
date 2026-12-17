@@ -3,6 +3,17 @@
 Site estático (HTML/CSS/JS puro) com as ofertas verificadas da Achadinhos da Pia,
 pronto para publicar **grátis no GitHub Pages**.
 
+**v2 (17/12/2026):** SEO máximo + neuromarketing + design premium.
+SEO: HTML semântico, h1 único com palavra-chave, title (59 chars) e description
+(153 chars) otimizados, canonical `https://jeomasio.github.io/`, OG/Twitter
+completos com imagem absoluta, JSON-LD (WebSite, Organization, ItemList com
+Product/Offer/aggregateRating, FAQPage), `sitemap.xml`, `robots.txt`, alt texts
+com palavras-chave, lazy loading, preload do hero, links internos pros reviews
+do blog e FAQ visível. Conversão (honesta): ancoragem de preço com "Você
+economiza R$ X", prova social em destaque, urgência com data real da
+conferência, CTA binário por card, selos de confiança, sticky CTA mobile e
+ordem dos cards por apelo (badges "Menor preço"/desconto só com dado real).
+
 ## Arquivos
 
 | Arquivo | O que é |
