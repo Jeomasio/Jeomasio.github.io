@@ -1,0 +1,70 @@
+/* Achadinhos da Pia — site de ofertas (mobile-first) */
+:root{
+  --laranja:#ee4d2d; --laranja-esc:#d73211; --amarelo:#ffc531; --vermelho:#e02424;
+  --fundo:#fff7f2; --card:#ffffff; --texto:#262626; --muted:#6b6b6b; --borda:#f0e2d8;
+  --verde:#1da851;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--fundo);color:var(--texto);line-height:1.45}
+.container{max-width:1080px;margin:0 auto;padding:0 16px}
+
+/* topo */
+.topo{background:linear-gradient(135deg,var(--laranja),#ff7a45);color:#fff;padding:22px 0 0}
+.topo-inner{display:flex;gap:14px;align-items:center;padding-bottom:18px}
+.logo{width:64px;height:64px;border-radius:50%;border:3px solid #fff;object-fit:cover;flex:0 0 auto}
+.topo h1{font-size:1.6rem;line-height:1.15;text-shadow:0 1px 2px rgba(0,0,0,.2)}
+.slogan{font-size:.95rem;opacity:.95}
+.faixa-confianca{background:rgba(0,0,0,.16);font-size:.8rem;padding:8px 0;text-align:center}
+
+/* seções */
+main{padding:22px 0 8px}
+section{margin-bottom:30px}
+h2{font-size:1.35rem;margin-bottom:6px}
+.sub{color:var(--muted);font-size:.92rem;margin-bottom:14px}
+
+/* cards */
+.grid{display:grid;grid-template-columns:1fr;gap:16px}
+@media(min-width:560px){.grid{grid-template-columns:1fr 1fr}}
+@media(min-width:900px){.grid{grid-template-columns:1fr 1fr 1fr 1fr}}
+.card{background:var(--card);border:1px solid var(--borda);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 2px 8px rgba(238,77,45,.08)}
+.card-img{position:relative;display:block}
+.card-img img{width:100%;height:auto;display:block;aspect-ratio:4/3;object-fit:cover}
+.badge-off{position:absolute;top:10px;right:10px;background:var(--vermelho);color:#fff;font-weight:800;font-size:.85rem;padding:4px 9px;border-radius:999px;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.badge-selo{position:absolute;top:10px;left:10px;background:var(--amarelo);color:#5a3d00;font-weight:700;font-size:.72rem;padding:4px 9px;border-radius:999px}
+.card-body{padding:13px 14px 15px;display:flex;flex-direction:column;gap:5px;flex:1}
+.card-body h3{font-size:1.02rem;line-height:1.25}
+.card-desc{font-size:.86rem;color:var(--muted)}
+.card-nota{font-size:.85rem;font-weight:600}
+.card-nota span{color:var(--muted);font-weight:400}
+.card-preco{margin-top:auto;padding-top:4px}
+.preco-de{color:#b0b0b0;text-decoration:line-through;font-size:.85rem;margin-right:6px}
+.preco-prefixo{display:block;font-size:.75rem;color:var(--muted)}
+.card-preco strong{font-size:1.45rem;color:var(--laranja-esc);letter-spacing:-.5px}
+.btn-shopee{display:block;text-align:center;background:var(--laranja);color:#fff;font-weight:800;text-decoration:none;padding:12px;border-radius:11px;margin-top:8px;font-size:1rem;transition:background .15s,transform .1s}
+.btn-shopee:active{transform:scale(.98)}
+.btn-shopee:hover{background:var(--laranja-esc)}
+
+/* e-book */
+.ebook{background:linear-gradient(135deg,#262626,#4a2c14);color:#fff;border-radius:18px;padding:22px}
+.ebook-inner{display:flex;gap:16px;align-items:flex-start}
+.ebook-emoji{font-size:2.6rem;line-height:1}
+.ebook h2{color:var(--amarelo)}
+.ebook p{font-size:.95rem;margin:6px 0 14px;max-width:520px}
+.btn-ebook{display:inline-block;background:var(--amarelo);color:#262626;font-weight:800;text-decoration:none;padding:12px 18px;border-radius:11px}
+.btn-ebook:active{transform:scale(.98)}
+
+/* canais */
+.canais{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(min-width:700px){.canais{grid-template-columns:repeat(3,1fr)}}
+.canal{background:var(--card);border:1px solid var(--borda);border-radius:14px;padding:14px;text-decoration:none;color:var(--texto);font-weight:700;font-size:.95rem;display:flex;flex-direction:column;gap:2px}
+.canal span{font-size:1.4rem}
+.canal small{color:var(--muted);font-weight:400;font-size:.78rem}
+.canal:active{transform:scale(.98)}
+
+/* como funciona */
+.como-funciona ol{margin:10px 0 0 20px;display:flex;flex-direction:column;gap:8px;font-size:.95rem}
+
+/* rodapé */
+footer{background:#262626;color:#d8d8d8;padding:24px 0 30px;font-size:.88rem;text-align:center}
+footer .aviso{color:#a8a8a8;font-size:.78rem;margin-top:8px}
