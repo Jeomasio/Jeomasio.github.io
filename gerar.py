@@ -310,7 +310,7 @@ gtag('event', 'canal_click', {{destino: href}});
   <div class="container">
     <p><strong>Achadinhos da Pia</strong> — achadinhos da Shopee com preço conferido todos os dias.</p>
     <p class="aviso">Links de afiliado: posso ganhar comissão sem custo extra pra você. Preços e disponibilidade podem mudar na Shopee; última conferência em {conf}. Confira sempre o valor final e o frete no anúncio.</p>
-    <p class="aviso">© <span id="ano">2026</span> Achadinhos da Pia · Feito com 💛 no Espírito Santo · <a href="https://achadinhosdapia.blogspot.com/" target="_blank" rel="noopener">Blog</a></p>
+    <p class="aviso">© <span id="ano">2026</span> Achadinhos da Pia · Feito com 💛 no Espírito Santo · <a href="sobre.html">Sobre</a> · <a href="contato.html">Contato</a> · <a href="politica-de-privacidade.html">Política de Privacidade</a> · <a href="termos-de-uso.html">Termos de Uso</a> · <a href="https://achadinhosdapia.blogspot.com/" target="_blank" rel="noopener">Blog</a></p>
   </div>
 </footer>
 
@@ -325,6 +325,11 @@ gtag('event', 'canal_click', {{destino: href}});
 
 open(os.path.join(BASE, "index.html"), "w", encoding="utf-8").write(page)
 
+paginas = ["sobre.html", "contato.html", "politica-de-privacidade.html", "termos-de-uso.html"]
+urls_extras = "".join(
+    f"  <url>\n    <loc>{SITE}{p}</loc>\n    <lastmod>{conf_iso}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>0.5</priority>\n  </url>\n"
+    for p in paginas
+)
 sitemap = f"""<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
@@ -333,7 +338,7 @@ sitemap = f"""<?xml version="1.0" encoding="UTF-8"?>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
   </url>
-</urlset>
+{urls_extras}</urlset>
 """
 open(os.path.join(BASE, "sitemap.xml"), "w", encoding="utf-8").write(sitemap)
 
