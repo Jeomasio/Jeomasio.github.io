@@ -127,7 +127,7 @@ jsonld = {
             "@id": SITE + "#organizacao",
             "name": "Achadinhos da Pia",
             "url": SITE,
-            "logo": SITE + "img/perfil.jpg",
+            "logo": SITE + "img/logo.png",
             "sameAs": [
                 "https://www.instagram.com/achadinhosdapia1",
                 "https://www.youtube.com/@achadinhosdapiaoficial",
@@ -172,21 +172,22 @@ page = f"""<!DOCTYPE html>
 <meta name="robots" content="index, follow">
 <meta name="google-site-verification" content="077fVLxx0TKiiR8JTdfdXsu5PCQL2ZlqP7C5xJPo6sA" />
 <meta name="author" content="Achadinhos da Pia">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛍️</text></svg>">
+<link rel="icon" href="img/favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Achadinhos da Pia">
 <meta property="og:title" content="{TITLE}">
 <meta property="og:description" content="{DESCRIPTION}">
 <meta property="og:url" content="{SITE}">
-<meta property="og:image" content="{SITE}{hero['imagem']}">
-<meta property="og:image:width" content="800">
-<meta property="og:image:height" content="600">
-<meta property="og:image:alt" content="{html.escape(hero['alt'])}">
+<meta property="og:image" content="{SITE}img/logo.png">
+<meta property="og:image:width" content="512">
+<meta property="og:image:height" content="512">
+<meta property="og:image:alt" content="Logo da Achadinhos da Pia — apresentadora com asas douradas e sacola de achadinhos da Shopee">
 <meta property="og:locale" content="pt_BR">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{TITLE}">
 <meta name="twitter:description" content="{DESCRIPTION}">
-<meta name="twitter:image" content="{SITE}{hero['imagem']}">
+<meta name="twitter:image" content="{SITE}img/logo.png">
 <meta name="theme-color" content="#ee4d2d">
 <link rel="preload" as="image" href="{hero['imagem']}" fetchpriority="high">
 <link rel="stylesheet" href="style.css">
@@ -219,7 +220,7 @@ gtag('event', 'canal_click', {{destino: href}});
 <header class="topo">
   <nav class="nav container" aria-label="Navegação principal">
     <a class="marca" href="{SITE}">
-      <img class="logo" src="img/perfil.jpg" alt="Logo da Achadinhos da Pia, ofertas da Shopee verificadas" width="200" height="200">
+      <img class="logo" src="img/logo.png" alt="Logo da Achadinhos da Pia — apresentadora com asas douradas e sacola de achadinhos da Shopee" width="200" height="200">
       <span>Achadinhos da Pia</span>
     </a>
     <ul class="nav-links">
@@ -272,6 +273,7 @@ gtag('event', 'canal_click', {{destino: href}});
         <h2 id="guia-titulo">Guia de Achadinhos: 36 produtos abaixo de R$ 30</h2>
         <p>Quer a lista completa sem garimpar? O Guia reúne <strong>36 achadinhos da Shopee abaixo de R$ 30</strong> selecionados a dedo, com os links prontos pra comprar sem perder tempo. Acesso imediato por só <strong>R$ 19,90</strong> — menos que um lanche.</p>
         <a class="btn-ebook" href="https://pay.kiwify.com.br/5XcLNGa" target="_blank" rel="noopener">Quero o Guia por R$ 19,90 →</a>
+        <a class="btn-amostra" href="https://achadinhos-da-pia.kit.com/amostra-guia?utm_source=site&utm_medium=social&utm_campaign=amostra-guia" target="_blank" rel="noopener">🎁 Amostra grátis do Guia</a>
         <p class="ebook-nota">Pagamento seguro via Kiwify · acesso imediato · <a href="https://achadinhosdapia.blogspot.com/p/guia-de-achadinhos.html" target="_blank" rel="noopener">ver detalhes no blog</a></p>
       </div>
     </div>
