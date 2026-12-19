@@ -371,13 +371,43 @@
   .signoutbtn{background:transparent;border:1.5px solid var(--line);color:var(--muted);border-radius:99px;
     padding:11px 18px;min-height:48px;font-weight:900}
   .signoutbtn:disabled{opacity:.55;cursor:wait}
-  @media (prefers-reduced-motion:reduce){.bigbtn,.mascot .girl,.sheet-mascot,.hora.on{animation:none}html{scroll-behavior:auto}}
+  /* aviso de nova versão (atualização automática) */
+  .update-banner{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px;
+    background:linear-gradient(90deg,#ffe58a,#ffc531 55%,#ff9d1c);color:#3a2400;
+    border:2.5px solid #fff3c4;border-radius:18px;padding:14px 16px;
+    box-shadow:0 12px 30px rgba(255,157,28,.45);animation:updateglow 1.6s ease-in-out infinite}
+  .update-banner[hidden]{display:none}
+  @keyframes updateglow{0%,100%{box-shadow:0 12px 30px rgba(255,157,28,.4)}50%{box-shadow:0 12px 40px rgba(255,197,49,.85)}}
+  .update-txt{flex:1 1 240px;min-width:0}
+  .update-title{font-family:"Baloo 2";font-weight:800;font-size:1.22rem;line-height:1.15}
+  .update-notes{font-weight:800;font-size:.92rem;line-height:1.35;margin-top:3px;overflow-wrap:anywhere}
+  .update-meta{font-weight:900;font-size:.78rem;opacity:.75;margin-top:3px}
+  .update-actions{display:flex;gap:8px;flex-wrap:wrap}
+  .update-btn{border:0;border-radius:99px;background:linear-gradient(180deg,#ff7a59,#f43f4e 55%,#d61f30);
+    color:#fff;font-family:"Baloo 2";font-weight:800;font-size:1.08rem;padding:13px 22px;min-height:52px;
+    box-shadow:0 5px 0 #8f1220;text-shadow:0 2px 0 rgba(0,0,0,.25)}
+  .update-btn:active{transform:translateY(3px);box-shadow:0 2px 0 #8f1220}
+  .update-later{border:2px solid rgba(58,36,0,.45);border-radius:99px;background:transparent;color:#3a2400;
+    font-weight:900;font-size:.95rem;padding:12px 18px;min-height:52px}
+  @media (prefers-reduced-motion:reduce){.bigbtn,.mascot .girl,.sheet-mascot,.hora.on,.update-banner{animation:none}html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
 <canvas id="sparkles" aria-hidden="true"></canvas>
 <canvas id="confetti" aria-hidden="true"></canvas>
 <div class="wrap">
+
+  <div class="update-banner" id="updateBanner" role="status" aria-live="polite" hidden>
+    <div class="update-txt">
+      <div class="update-title">🚀 Nova versão disponível — Atualizar</div>
+      <div class="update-notes" id="updateNotes"></div>
+      <div class="update-meta" id="updateMeta"></div>
+    </div>
+    <div class="update-actions">
+      <button class="update-btn" id="updateBtn" type="button">⬇️ Atualizar</button>
+      <button class="update-later" id="updateLaterBtn" type="button">Depois</button>
+    </div>
+  </div>
 
   <a class="countdown" id="countdownLink" href="https://tinyurl.com/achadinhosdapia" target="_blank" rel="noopener">
     <span class="lbl">⚡ OFERTA RELÂMPAGO DE HOJE<small>preço conferido — toca pra ver antes que acabe</small></span>
@@ -586,7 +616,7 @@
       <a class="ig" href="https://www.instagram.com/achadinhosdapia1" target="_blank" rel="noopener">📸 Seguir no Instagram</a>
       <a class="fb" href="https://www.facebook.com/61597718692963" target="_blank" rel="noopener">👍 Seguir no Facebook</a>
     </div>
-    <p class="brand">Achadinhos da Pia</p>
+    <p class="brand">Achadinhos da Pia <span id="appVersion" style="font-size:.82rem;color:var(--muted);font-family:Nunito,sans-serif;font-weight:800"></span></p>
     <p class="fine" style="border:1.5px solid var(--line);border-radius:14px;padding:11px 14px;background:rgba(0,0,0,.28)">🔒 <b style="color:var(--gold)">Jogo gratuito do Achadinhos da Pia · login opcional · moedas valem só dentro do jogo.</b><br>Se você entrar com sua conta Google, seu nome, foto, e-mail e o progresso do jogo ficam salvos na nuvem (Firebase) para você continuar em outro aparelho. Sem login, você joga como convidado e tudo fica salvo apenas neste aparelho. Os anúncios dentro do jogo são da própria casa (a oferta do dia), sempre opcionais e com recompensa. Itens Raros são compra opcional de itens virtuais via Kiwify — dá pra jogar tudo de graça. Compras de produtos acontecem nas páginas oficiais da Shopee e da Kiwify.</p>
     <p class="fine">Compartilhar rende +1 giro por dia. As moedas são pontos do jogo: valem giros e níveis aqui dentro, não são dinheiro. Os prêmios são os links reais das ofertas e do Guia — preço e frete sempre conferidos na página do produto. Com login Google, seu progresso sincroniza na nuvem; sem login, fica salvo só neste navegador.</p>
   </footer>
@@ -633,6 +663,11 @@ var LINKS={amostra:"https://achadinhos-da-pia.kit.com/amostra-guia",
  instagram:"https://www.instagram.com/achadinhosdapia1",facebook:"https://www.facebook.com/61597718692963",
  youtube:"https://www.youtube.com/@achadinhosdapiaoficial",blog:"https://achadinhosdapia.blogspot.com",
  telegram:"https://t.me/achadinhosdapia"};
+/* versão desta cópia do jogo (web e APK): ao publicar uma versão nova,
+   suba estes números aqui E no jogo-versao.json do site — quem estiver
+   numa versão antiga vê o botão "Nova versão disponível — Atualizar". */
+var APP_VERSION_CODE=3,APP_VERSION_NAME="1.2";
+var UPDATE_CHECK_URL="https://achadinhosdapia.github.io/jogo-versao.json";
 var PRIZES=[
  {id:"amostra",lines:["AMOSTRA","GRÁTIS"],title:"Amostra grátis do Guia",color:"#19c2a6",coins:20,scratchCoins:30,
   what:"Você ganhou a amostra grátis do Guia de Achadinhos — os truques pra pagar menos na Shopee, direto no seu e-mail.",
@@ -2606,17 +2641,59 @@ function signInGoogle(){
   provider.setCustomParameters({prompt:"select_account"});
   var inWebView=/; wv\)/.test(navigator.userAgent)||typeof window.AndroidAds!=="undefined";
   function done(){authBusy=false;renderAccount();}
+  /* APK v3: login Google via ponte nativa (Custom Tab + retorno por deep link).
+     O OAuth do Google é bloqueado em WebView embutida, por isso o app abre o
+     navegador seguro e devolve o token para __authWithGoogleIdToken. */
+  if(window.AndroidAuth&&typeof AndroidAuth.signIn==="function"){
+    try{AndroidAuth.signIn();toast("🔐 Abrindo o login seguro do Google… conclua lá e volte ao jogo.");}catch(e){toast(friendlyAuthError(e));}
+    done();return;
+  }
   function goRedirect(){
     fbAuth.signInWithRedirect(provider).catch(function(err){done();toast(friendlyAuthError(err));});
   }
   if(inWebView){goRedirect();return;}
-  fbAuth.signInWithPopup(provider).then(done).catch(function(err){
+  fbAuth.signInWithPopup(provider).then(function(result){
+    try{
+      var q=new URLSearchParams(location.search);
+      if(q.get("app")==="1"&&result&&result.credential&&result.credential.idToken){
+        toast("✅ Login concluído! Voltando ao jogo…");
+        location.href="achadinhossorte://auth?idToken="+encodeURIComponent(result.credential.idToken);
+        return;
+      }
+    }catch(e){}
+    done();
+  }).catch(function(err){
     var code=(err&&err.code)||"";
     if(code==="auth/popup-blocked"||code==="auth/operation-not-supported-in-this-environment"||
        code==="auth/web-storage-unsupported"||code==="auth/internal-error"){goRedirect();return;}
     done();toast(friendlyAuthError(err));
   });
 }
+/* APK v3: o app entrega aqui o token do Google obtido no navegador seguro. */
+window.__authWithGoogleIdToken=function(idToken){
+  if(!idToken)return;
+  if(!fbAuth&&!initFirebase()){toast("📴 O login Google não carregou agora. Tenta de novo em instantes.");return;}
+  try{
+    var cred=firebase.auth.GoogleAuthProvider.credential(idToken);
+    fbAuth.signInWithCredential(cred).then(function(){
+      toast("🎉 Login Google conectado! Seu progresso agora salva na nuvem.");
+    }).catch(function(err){toast(friendlyAuthError(err));});
+  }catch(e){toast(friendlyAuthError(e));}
+};
+/* Página aberta pelo APK (?login=1&app=1): inicia o login automaticamente. */
+(function(){
+  try{
+    var q=new URLSearchParams(location.search);
+    if(q.get("app")==="1"&&q.get("login")==="1"){
+      var tries=0;
+      var iv=setInterval(function(){
+        tries++;
+        if(fbAuth||initFirebase()){clearInterval(iv);signInGoogle();}
+        else if(tries>40){clearInterval(iv);}
+      },250);
+    }
+  }catch(e){}
+})();
 function signOutGoogle(){
   if(authBusy||!fbAuth)return;
   authBusy=true;renderAccount();
@@ -2639,7 +2716,17 @@ function initFirebase(){
     if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);
     fbAuth=firebase.auth();fbDb=firebase.firestore();
     try{fbAuth.languageCode="pt";}catch(e){}
-    fbAuth.getRedirectResult().catch(function(err){
+    fbAuth.getRedirectResult().then(function(result){
+      /* Retorno do login aberto pelo APK (Custom Tab): devolve o token do
+         Google ao app por deep link para concluir a sessão na WebView. */
+      try{
+        var q=new URLSearchParams(location.search);
+        if(q.get("app")==="1"&&result&&result.credential&&result.credential.idToken){
+          toast("✅ Login concluído! Voltando ao jogo…");
+          location.href="achadinhossorte://auth?idToken="+encodeURIComponent(result.credential.idToken);
+        }
+      }catch(e){}
+    }).catch(function(err){
       if(err&&err.code)toast(friendlyAuthError(err));
     });
     fbAuth.onAuthStateChanged(handleAuthUser,function(){
@@ -2647,6 +2734,69 @@ function initFirebase(){
     });
     return true;
   }catch(e){fbAuth=null;fbDb=null;return false;}
+}
+
+/* ---------- atualização automática (nova versão) ----------
+   Ao abrir, consulta o jogo-versao.json do site (sem cache). Se o
+   versionCode de lá for maior que o desta cópia, mostra o banner
+   "Nova versão disponível — Atualizar" com as notas da versão.
+   Dentro do APK (ponte Android presente), tocar baixa o APK novo;
+   no navegador, recarrega a página (a web já é a versão nova).
+   "Depois" fecha só nesta abertura: na próxima, o aviso volta
+   enquanto houver versão nova. Se a consulta falhar (offline),
+   nada aparece e o jogo segue normalmente. */
+var pendingUpdate=null;
+function androidBridge(){
+  if(typeof window.AndroidAds!=="undefined"&&window.AndroidAds)return window.AndroidAds;
+  if(typeof window.AndroidBridge!=="undefined"&&window.AndroidBridge)return window.AndroidBridge;
+  if(typeof window.Android!=="undefined"&&window.Android)return window.Android;
+  return null;
+}
+function showUpdateBanner(info){
+  pendingUpdate=info;
+  var notes=(info.notas||info.notes||info.novidades||"").toString().trim();
+  $("updateNotes").textContent=notes||"Tem novidade esperando você no Achadinhos da Sorte!";
+  $("updateMeta").textContent="Versão "+(info.versionName||info.versionCode)+
+    " · você está na "+APP_VERSION_NAME;
+  $("updateBanner").hidden=false;
+}
+function checkForUpdate(){
+  if(typeof fetch!=="function")return;
+  var ctrl=null,timer=null,opts={cache:"no-store",credentials:"omit"};
+  try{
+    if(typeof AbortController!=="undefined"){
+      ctrl=new AbortController();opts.signal=ctrl.signal;
+      timer=setTimeout(function(){try{ctrl.abort();}catch(e){}},8000);
+    }
+  }catch(e){}
+  fetch(UPDATE_CHECK_URL+"?t="+Date.now(),opts).then(function(res){
+    if(timer)clearTimeout(timer);
+    if(!res||!res.ok)throw new Error("sem resposta");
+    return res.json();
+  }).then(function(info){
+    if(!info)return;
+    var remote=Number(info.versionCode);
+    if(isFinite(remote)&&remote>APP_VERSION_CODE)showUpdateBanner(info);
+  }).catch(function(){ /* offline ou arquivo fora do ar: segue o jogo */ });
+}
+function applyUpdate(){
+  if(!pendingUpdate)return;
+  if(androidBridge()){
+    var url=(pendingUpdate.apkUrl||"").toString().trim(),ok=false;
+    try{ok=new URL(url).protocol==="https:";}catch(e){ok=false;}
+    if(!ok){toast("⬇️ O link da nova versão está indisponível agora. Tenta de novo daqui a pouco.");return;}
+    toast("⬇️ Baixando a nova versão… quando terminar, toca no arquivo pra instalar por cima — seu progresso fica guardado.");
+    var bridge=androidBridge(),methods=["openUrl","downloadUpdate","openExternalUrl","openExternal","downloadApk"];
+    for(var i=0;i<methods.length;i++){
+      if(bridge&&typeof bridge[methods[i]]==="function"){
+        try{bridge[methods[i]](url);return;}catch(e){break;}
+      }
+    }
+    window.location.assign(url);
+  }else{
+    /* navegador: a versão web já é a nova, é só recarregar */
+    window.location.reload();
+  }
 }
 
 /* ---------- eventos + início ---------- */
@@ -2702,6 +2852,12 @@ function init(){
     if(cloudUser&&cloudPending&&!cloudSyncing){
       if(cloudReadyToPush)pushCloud();else loadCloudProgress(cloudUser);
     }},30000);
+  $("updateBtn").addEventListener("click",applyUpdate);
+  $("updateLaterBtn").addEventListener("click",function(){
+    /* fecha só nesta abertura — volta na próxima enquanto houver versão nova */
+    $("updateBanner").hidden=true;});
+  $("appVersion").textContent="· versão "+APP_VERSION_NAME;
+  checkForUpdate();
   $("adBtn").addEventListener("click",showRewardedAd);
   $("adClose").addEventListener("click",closeRewardedAd);
   $("adBanner").addEventListener("click",function(){completeMission("oferta");});
