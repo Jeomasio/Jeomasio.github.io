@@ -30,13 +30,13 @@ def pct_off(o):
     return 0
 
 menor_preco = min(o["preco"] for o in ofertas)
-mais_avaliacoes = max(o["avaliacoes_num"] for o in ofertas)
+mais_avaliacoes = max(o.get("avaliacoes_num", 0) for o in ofertas)
 
 def badge_dados(o):
     """Badge só quando sustentado pelos dados reais do JSON."""
     if o["preco"] == menor_preco:
         return '<span class="badge-dados">Menor preço</span>'
-    if o["avaliacoes_num"] == mais_avaliacoes:
+    if o.get("avaliacoes_num") and o["avaliacoes_num"] == mais_avaliacoes:
         return '<span class="badge-dados">Mais avaliações</span>'
     return ""
 
@@ -48,6 +48,10 @@ def card(o, idx):
         economia = f'<span class="economia">Você economiza {brl(o["preco_de"] - o["preco"])}</span>'
     if o.get("preco_faixa"):
         faixa = f'<span class="preco-faixa">{html.escape(o["preco_faixa"])}</span>'
+    total = f'<span class="preco-total">{html.escape(o["total_final"])}</span>' if o.get("total_final") else ""
+    entrega = f'<span class="entrega">{html.escape(o["entrega"])}</span>' if o.get("entrega") else ""
+    prova = o.get("avaliacoes") or o.get("vendidos") or ""
+    prova_txt = f' <span>· {html.escape(prova)}</span>' if prova else ""
     prefixo = f'<span class="preco-prefixo">{html.escape(o["preco_prefixo"])}</span>' if o.get("preco_prefixo") else ""
     blog = ""
     if o.get("blog"):
@@ -63,8 +67,8 @@ def card(o, idx):
         <div class="card-body">
           <h3>{html.escape(o['nome'])}</h3>
           <p class="card-desc">{html.escape(o['descricao'])}</p>
-          <p class="card-nota"><span class="estrelas" role="img" aria-label="Nota {o['nota']} de 5">★★★★★</span> <strong>{o['nota']}</strong> <span>· {html.escape(o['avaliacoes'])}</span></p>
-          <p class="card-preco">{prefixo}{de}<strong>{brl(o['preco'])}</strong>{economia}{faixa}</p>
+          <p class="card-nota"><span class="estrelas" role="img" aria-label="Nota {o['nota']} de 5">★★★★★</span> <strong>{o['nota']}</strong>{prova_txt}</p>
+          <p class="card-preco">{prefixo}{de}<strong>{brl(o['preco'])}</strong>{economia}{total}{entrega}{faixa}</p>
           <a class="btn-shopee" href="{o['link']}" target="_blank" rel="nofollow sponsored noopener">{html.escape(o.get('cta', 'Ver na Shopee'))} →</a>{blog}
         </div>
       </article>"""
@@ -101,14 +105,15 @@ for i, o in enumerate(ofertas, 1):
                 "price": f"{o['preco']:.2f}",
                 "availability": "https://schema.org/InStock",
             },
-            "aggregateRating": {
-                "@type": "AggregateRating",
-                "ratingValue": o["nota"].replace(",", "."),
-                "ratingCount": o["avaliacoes_num"],
-                "bestRating": "5",
-            },
         },
     })
+    if o.get("avaliacoes_num"):
+        produtos_ld[-1]["item"]["aggregateRating"] = {
+            "@type": "AggregateRating",
+            "ratingValue": o["nota"].replace(",", "."),
+            "ratingCount": o["avaliacoes_num"],
+            "bestRating": "5",
+        }
 
 jsonld = {
     "@context": "https://schema.org",
@@ -159,7 +164,7 @@ jsonld = {
 }
 jsonld_str = json.dumps(jsonld, ensure_ascii=False, indent=2)
 
-hero = ofertas[1]  # vela: maior desconto (-55%)
+hero = next((o for o in ofertas if o["nome"].startswith("Vela")), max(ofertas, key=pct_off))  # vela: hero de Natal (-55%)
 
 page = f"""<!DOCTYPE html>
 <html lang="pt-BR">
@@ -237,7 +242,7 @@ gtag('event', 'canal_click', {{destino: href}});
       <p class="hero-sub">Produtos baratos da Shopee de <strong>casa e cozinha</strong>, beleza e decoração — preço, nota e avaliações conferidos um a um em <strong>{conf}</strong>. Só entra aqui o que vale a pena de verdade.</p>
       <div class="hero-ctas">
         <a class="btn-hero" href="#ofertas">Ver ofertas de hoje ↓</a>
-        <a class="btn-hero-sec" href="https://chat.whatsapp.com/H007eoroDuaCi0N5xruxCd" target="_blank" rel="noopener">Receber no WhatsApp</a>
+        <a class="btn-hero-sec" href="https://muse.ai/s/jogo-de-girar-e-ganhar-cupom-sxs7c0p2nh8xg/lU9ZgZ1um4VfqjL1QHOewRPBy8GYlw4982MwBHevjEI" target="_blank" rel="noopener">🎮 Jogar grátis</a>
       </div>
       <ul class="selos" aria-label="Garantias">
         <li>🛡️ Compra protegida pela Shopee</li>
@@ -247,16 +252,27 @@ gtag('event', 'canal_click', {{destino: href}});
     </div>
     <a class="hero-img" href="{hero['link']}" target="_blank" rel="nofollow sponsored noopener" aria-label="Ver {html.escape(hero['nome'])} na Shopee">
       <img src="{hero['imagem']}" alt="{html.escape(hero['alt'])}" width="800" height="600" fetchpriority="high">
-      <span class="hero-selo">-{pct_off(hero)}% hoje · a partir de {brl(hero['preco'])}</span>
+      <span class="hero-selo">-{pct_off(hero)}% · a partir de {brl(hero['preco'])} · conferido {conf}</span>
     </a>
   </div>
 
   <div class="faixa-urgencia">
-    <div class="container">⏰ Preços conferidos hoje, {conf} — a Shopee pode mudar a qualquer momento. 🚚 Confira o frete no anúncio.</div>
+    <div class="container">⏰ Preços e janelas de entrega conferidos em {conf} — reconfirme o total no anúncio, a Shopee pode mudar a qualquer momento. 🚚 Nenhum item abaixo tem entrega garantida antes do Natal: confira a janela do seu CEP.</div>
   </div>
 </header>
 
 <main class="container">
+
+  <section id="jogo" aria-labelledby="jogo-titulo" style="background:linear-gradient(135deg,#ff8c00,#ffb300);border-radius:18px;padding:20px;margin:22px 0;color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.15)">
+    <div style="display:flex;gap:18px;align-items:center;flex-wrap:wrap">
+      <img src="img/achadinho-jogo.jpg" alt="Achadinho, mascote 3D do jogo Achadinhos da Sorte" width="180" height="225" style="border-radius:14px;border:4px solid #fff;max-width:42vw;height:auto" loading="lazy">
+      <div style="flex:1;min-width:240px">
+        <h2 id="jogo-titulo" style="margin:0 0 8px;font-size:1.7rem;text-shadow:0 2px 0 rgba(160,60,0,.55)">🎮 NOVO: Achadinhos da Sorte — jogue grátis!</h2>
+        <p style="margin:0 0 12px;font-size:1.05rem">Gire a roleta, monte a cesta e cuide do Achadinho 🧸 — ele come, toma banho e dorme. Tem prêmio de verdade: <strong>amostra grátis do Guia de Achadinhos</strong> e as ofertas do dia. Sem cadastro, direto no celular.</p>
+        <a href="https://muse.ai/s/jogo-de-girar-e-ganhar-cupom-sxs7c0p2nh8xg/lU9ZgZ1um4VfqjL1QHOewRPBy8GYlw4982MwBHevjEI" target="_blank" rel="noopener" style="display:inline-block;background:#c81e1e;color:#fff;font-weight:800;font-size:1.15rem;padding:14px 28px;border-radius:999px;border:3px solid #fff;text-decoration:none">JOGAR AGORA →</a>
+      </div>
+    </div>
+  </section>
 
   <section id="ofertas" aria-labelledby="ofertas-titulo">
     <h2 id="ofertas-titulo">🔥 Ofertas Shopee hoje: achadinhos verificados</h2>
