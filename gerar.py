@@ -11,7 +11,8 @@ Preços devem ser reconfirmados no anúncio Shopee antes de publicar.
 Nunca prometa entrega antes do Natal fora da janela real do anúncio.
 """
 import json
-from datetime import date
+import re
+from datetime import date, timedelta
 
 OFERTAS = [
     # id, nome, desc, preco, precoDe, nota, avaliacoes, entrega, frete, link, img, categoria, blog, cesta
@@ -21,7 +22,7 @@ OFERTAS = [
     ("afiador", "Afiador de facas 3 posições", "Afia, restaura e pole a faca em 3 posições, sem pedra de amolar.", 15.99, 29.94, 4.8, "43,7 mil avaliações", "23–28/dez", "frete grátis com cupom", "https://s.shopee.com.br/30qNK2FRkb", "img/afiador.jpg", "cozinha", None, True),
     ("fatiador", "Fatiador de legumes 16 em 1", "Corta, rala e fatia em segundos. O queridinho da cozinha prática.", 39.99, 89.00, 4.8, "64,2 mil avaliações", "22–28/dez", "frete grátis com cupom (Kit16; Kit6 R$ 29,99)", "https://s.shopee.com.br/2qWyovgsrY", "img/fatiador.jpg", "cozinha", "https://achadinhosdapia.blogspot.com/2026/12/fatiador-16-em-1-da-shopee-vale-pena.html", False),
     ("escorredor", "Escorredor de pia retrátil ajustável", "Encaixa sobre a pia, escorre louça e legumes sem ocupar bancada.", 15.88, 50.00, 4.9, "6,7 mil avaliações", "26–28/dez", "total a partir de R$ 20,95 sozinho · frete grátis em compras a partir de R$ 80", "https://s.shopee.com.br/3LTDieEB4d", "img/escorredor.jpg", "organizacao", None, True),
-    ("liquidificador", "Mini liquidificador portátil USB", "Shake e vitamina em 30 segundos, recarregável. Cor aleatória no menor preço.", 24.88, 47.79, 4.7, "45,5 mil avaliações · 80 mil+ vendidos", "26–28/dez", "frete grátis com cupom", "https://s.shopee.com.br/40iwZmOSfV", None, "cozinha", None, False),
+    ("liquidificador", "Mini liquidificador portátil USB", "Shake e vitamina em 30 segundos, recarregável. Cor aleatória no menor preço.", 24.88, 47.79, 4.7, "45,5 mil avaliações · 80 mil+ vendidos", "26–28/dez", "frete grátis com cupom", "https://s.shopee.com.br/40iwZmOSfV", "img/liquidificador.jpg", "cozinha", None, False),
     ("umidificador", "Mini umidificador Egg USB", "Ar mais agradável no quarto ou escritório, com LED. O mais avaliado da lista.", 18.99, 31.98, 4.8, "203,7 mil avaliações", "23–29/dez", "frete grátis com cupom", "https://s.shopee.com.br/9AQxhpZBUS", "img/umidificador.jpg", "beleza", "https://achadinhosdapia.blogspot.com/2026/12/umidificador-egg-da-shopee-vale-pena.html", False),
     ("vela", "Vela aromática perfumada", "Presente barato com cara de caro: cheirinho de casa arrumada, com tampa de madeira.", 26.80, 59.90, 4.8, "24,8 mil avaliações", "23–28/dez", "frete grátis com cupom (100g)", "https://s.shopee.com.br/gSWCxIHuD", "img/vela.jpg", "natal", "https://achadinhosdapia.blogspot.com/2026/12/vela-aromatica-shopee-vale-pena.html", False),
     ("mini-arvore", "Mini árvore de Natal LED kit 3", "O item mais clicado pelos leitores do blog. Pilhas não incluídas.", 32.90, 60.90, 4.8, "2,3 mil avaliações · 6 mil+ vendidos", "22–28/dez", "frete grátis com cupom", "https://s.shopee.com.br/3g619kSurr", "img/mini-arvore.jpg", "natal", "https://achadinhosdapia.blogspot.com/2026/12/mini-arvore-natal-led-kit3-shopee-vale-pena.html", False),
@@ -29,6 +30,92 @@ OFERTAS = [
 
 CAMPOS = ["id", "nome", "desc", "preco", "precoDe", "nota", "avaliacoes", "entrega", "frete", "link", "img", "categoria", "blog", "cesta"]
 PAGINAS = ["", "jogo.html", "sobre.html", "contato.html", "politica-de-privacidade.html", "termos-de-uso.html"]
+
+# Frete cobrado na compra avulsa (BRL). Padrão 0 = frete grátis com cupom ativo
+# no anúncio. Escorredor: frete grátis só em compras >= R$ 80; avulso = R$ 5,07
+# (total a partir de R$ 20,95 sobre o preço de R$ 15,88).
+FRETE_VALOR = {"escorredor": 5.07}
+
+SITE = "https://achadinhosdapia.github.io"
+MARCA_INICIO = "<!--JSONLD-OFERTAS:INICIO-->"
+MARCA_FIM = "<!--JSONLD-OFERTAS:FIM-->"
+
+
+def jsonld_ofertas(hoje):
+    """ItemList/Product/Offer válido p/ rich results (Merchant listing).
+
+    Sem aggregateRating/review: as notas exibidas na página são do anúncio
+    Shopee, não avaliações coletadas neste site — marcar como review nosso
+    invalida o snippet (Search Console 19/12/2026). Produto sem imagem
+    fica fora do JSON-LD (image é obrigatório p/ Merchant listing).
+    """
+    validade = (date.fromisoformat(hoje) + timedelta(days=7)).isoformat()
+    itens = []
+    for o in (dict(zip(CAMPOS, x)) for x in OFERTAS):
+        if not o["img"]:
+            continue
+        itens.append({
+            "@type": "ListItem",
+            "position": len(itens) + 1,
+            "item": {
+                "@type": "Product",
+                "name": o["nome"],
+                "description": o["desc"],
+                "image": f"{SITE}/{o['img']}",
+                "sku": o["id"],
+                "offers": {
+                    "@type": "Offer",
+                    "url": o["link"],
+                    "priceCurrency": "BRL",
+                    "price": o["preco"],
+                    "priceValidUntil": validade,
+                    "availability": "https://schema.org/InStock",
+                    "itemCondition": "https://schema.org/NewCondition",
+                    "shippingDetails": {
+                        "@type": "OfferShippingDetails",
+                        "shippingRate": {
+                            "@type": "MonetaryAmount",
+                            "value": FRETE_VALOR.get(o["id"], 0),
+                            "currency": "BRL",
+                        },
+                        "shippingDestination": {
+                            "@type": "DefinedRegion",
+                            "addressCountry": "BR",
+                        },
+                    },
+                    "hasMerchantReturnPolicy": {
+                        "@type": "MerchantReturnPolicy",
+                        "applicableCountry": "BR",
+                        "returnPolicyCategory": "https://schema.org/MerchantReturnFiniteReturnWindow",
+                        "merchantReturnDays": 7,
+                    },
+                },
+            },
+        })
+    dados = {
+        "@context": "https://schema.org",
+        "@type": "ItemList",
+        "name": "Ofertas do dia Achadinhos da Pia",
+        "numberOfItems": len(itens),
+        "itemListElement": itens,
+    }
+    return '<script type="application/ld+json">' + json.dumps(dados, ensure_ascii=False) + "</script>"
+
+
+def atualizar_index(hoje):
+    """Regrava o bloco JSON-LD de ofertas no index.html (sobrevive à rotina diária)."""
+    with open("index.html", encoding="utf-8") as f:
+        html = f.read()
+    bloco = MARCA_INICIO + jsonld_ofertas(hoje) + MARCA_FIM
+    if MARCA_INICIO in html and MARCA_FIM in html:
+        html = re.sub(re.escape(MARCA_INICIO) + ".*?" + re.escape(MARCA_FIM), bloco, html, flags=re.S)
+    else:
+        html, n = re.subn(
+            r'<script type="application/ld\+json">\{[^<]*"ItemList"[^<]*</script>', bloco, html, count=1)
+        if n == 0:
+            raise SystemExit("Bloco JSON-LD ItemList não encontrado no index.html.")
+    with open("index.html", "w", encoding="utf-8") as f:
+        f.write(html)
 
 
 def main():
@@ -46,7 +133,8 @@ def main():
     )
     with open("sitemap.xml", "w", encoding="utf-8") as f:
         f.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls + "\n</urlset>\n")
-    print(f"offers.json ({len(OFERTAS)} ofertas) e sitemap.xml gerados para {hoje}.")
+    atualizar_index(hoje)
+    print(f"offers.json ({len(OFERTAS)} ofertas), sitemap.xml e JSON-LD do index.html gerados para {hoje}.")
 
 
 if __name__ == "__main__":
