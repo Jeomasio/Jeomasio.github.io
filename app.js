@@ -1,6 +1,7 @@
 "use strict";
 const fmt = v => v.toLocaleString("pt-BR", {style:"currency", currency:"BRL"});
 let ofertas = [], cesta = new Set(JSON.parse(localStorage.getItem("cesta") || "[]"));
+let dataConferido = "";
 const $ = s => document.querySelector(s);
 
 // tema
@@ -37,7 +38,7 @@ function card(o, i) {
     '<div class="card-corpo"><h3>' + o.nome + '</h3><div class="nota">' + nota + '</div>' +
     '<p class="desc">' + o.desc + "</p>" +
     '<div>' + de + '<span class="preco">' + fmt(o.preco) + "<small>preço final · " + o.frete + "</small></span></div>" +
-    '<div class="entrega">Entrega estimada: <strong>' + o.entrega + "</strong> · conferido em 19/12</div>" +
+    '<div class="entrega">Entrega estimada: <strong>' + o.entrega + "</strong> · conferido em " + dataConferido + "</div>" +
     '<a class="btn" href="' + o.link + '" target="_blank" rel="nofollow sponsored noopener">Quero esse preço →</a>' +
     '<button class="btn-cesta' + (dentro ? " dentro" : "") + '" data-cesta="' + o.id + '">' + (dentro ? "✓ Na cesta" : "+ Adicionar à cesta") + "</button>" +
     review + "</div></article>";
@@ -96,9 +97,27 @@ $("#copiar").addEventListener("click", async () => {
   setTimeout(() => $("#copiar").textContent = "Copiar", 2000);
 });
 
+// GA4: cliques em oferta, Guia e canais
+document.addEventListener("click", e => {
+  const a = e.target.closest("a[href]");
+  if (!a || typeof gtag !== "function") return;
+  const href = a.href;
+  if (href.indexOf("s.shopee.com.br") > -1) {
+    const cardEl = a.closest(".card");
+    const nome = cardEl ? (cardEl.querySelector("h3") || {}).textContent : "";
+    gtag("event", "offer_click", {produto: (nome || "").trim(), destino: href});
+  } else if (href.indexOf("pay.kiwify.com.br") > -1 || href.indexOf("kit.com/amostra-guia") > -1) {
+    gtag("event", "guia_click", {destino: href});
+  } else if (href.indexOf("t.me/") > -1 || href.indexOf("chat.whatsapp.com") > -1) {
+    gtag("event", "canal_click", {destino: href});
+  }
+});
+
 fetch("offers.json").then(r => r.json()).then(d => {
   ofertas = d.ofertas;
-  $("#atualizado").textContent = "Preços conferidos em " + d.atualizadoEm.split("-").reverse().join("/");
+  const partes = d.atualizadoEm.split("-");
+  dataConferido = partes[2] + "/" + partes[1];
+  $("#atualizado").textContent = "Preços conferidos em " + partes.reverse().join("/");
   render(); renderCesta();
 }).catch(() => { $("#grade").innerHTML = "<p>Não foi possível carregar as ofertas agora. Recarregue a página.</p>"; });
 
